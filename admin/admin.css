@@ -1,1 +1,19 @@
 :root{--ink:#143747;--teal:#087f73}body{background:#f2f6f4;color:var(--ink)}header .wrap{align-items:center}header img{object-fit:contain}header a{text-decoration:none}.welcome{padding:48px 0 26px}.welcome h1{font-size:clamp(35px,5vw,54px);margin:8px 0}.welcome p{color:#526b76}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:15px 0 25px}.metrics article,.panel{background:#fff;border:1px solid #d6e5e1;border-radius:12px;box-shadow:0 5px 22px #173f3d09}.metrics article{padding:19px}.metrics span{display:block;font-size:13px;color:#54717a}.metrics strong{font-size:32px}.panel{padding:24px;margin-bottom:24px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:15px}.panel h2{font-size:23px;margin:0 0 6px}.panel p{font-size:14px;color:#54717a}.search{display:block;font-size:13px;font-weight:700;margin:15px 0}.search input{display:block;width:min(100%,480px);padding:12px;border:1px solid #b9d0cc;border-radius:7px;margin-top:6px}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:12px;border-bottom:1px solid #e1ece9;vertical-align:top;white-space:nowrap}th{background:#ecf4f0;color:#23574d}td:first-child{font-weight:700}.columns{display:grid;grid-template-columns:1fr 1fr;gap:20px}.columns .panel{min-width:0}.columns table{min-width:520px}.badge{display:inline-block;padding:3px 7px;border-radius:5px;background:#e1f1e8;color:#125b48}.badge.blocked,.badge.subscription_required{background:#fce8e6;color:#a12722}button{border:1px solid #0e7568;background:#0e7568;color:#fff;border-radius:6px;padding:8px 12px;cursor:pointer}button.secondary{background:#fff;color:#0e7568}button:focus-visible,input:focus-visible{outline:3px solid #d58b1b;outline-offset:2px}.row-actions{display:flex;gap:6px}.footnote{font-size:13px;color:#56717a;margin-bottom:45px}#notice{min-height:25px;font-weight:700}#notice.error{color:#a12722}@media(max-width:800px){.metrics{grid-template-columns:1fr 1fr}.columns{grid-template-columns:1fr}.panel{padding:16px}}@media(max-width:450px){.metrics{gap:8px}.metrics article{padding:12px}.metrics strong{font-size:25px}.welcome{padding-top:25px}}
+
+/* Fluent 2 desktop account surfaces */
+body, button, input, table {font-family:'Segoe UI Variable','Segoe UI',sans-serif}
+.metrics article, .panel {box-shadow:0 2px 8px #173f3d0d}
+.metrics strong, .details strong {font-variant-numeric:tabular-nums}
+th {position:sticky;top:0;z-index:1}
+tr:hover td {background:#f1f7f5}
+button, input {min-height:40px}
+@media (prefers-color-scheme:dark) {
+  body {background:#11161b;color:#f5fafa}
+  header, .metrics article, .panel {background:#1b232a;color:#f5fafa;border-color:#5b7078}
+  .welcome p, .panel p, .metrics span, .footnote, .details small {color:#bfccd0}
+  .details div, th, tr:hover td {background:#27323b;color:#f5fafa}
+  td {border-color:#465b62}
+  .badge {background:#16463e;color:#b6f1e7}
+  .badge.blocked, .badge.subscription_required {background:#5b2424;color:#ffe3df}
+  button.secondary, input {background:#202a32;color:#f5fafa;border-color:#5b7078}
+}

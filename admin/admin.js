@@ -10,7 +10,7 @@ async function request(path,body={}){
   const result=await response.json();if(!response.ok)throw Error(result.error||'Request failed');return result;
 }
 function render(){
-  const f=$('filter').value.toLowerCase();const users=data.users.filter(u=>(u.email+' '+u.user_id).toLowerCase().includes(f));
+  const f=$('filter').value.toLowerCase();const users=data.users.filter(u=>(u.email+' '+u.user_id+' '+(u.phone_e164||'')).toLowerCase().includes(f));
   $('count-users').textContent=data.users.length;$('count-trials').textContent=data.users.filter(u=>u.access==='trial').length;
   $('count-paid').textContent=data.users.filter(u=>['subscription','one_task_credit'].includes(u.access)).length;
   $('count-blocked').textContent=data.users.filter(u=>u.blocked).length;
