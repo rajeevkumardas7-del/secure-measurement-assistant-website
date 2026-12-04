@@ -17,3 +17,5 @@ button, input {min-height:40px}
   .badge.blocked, .badge.subscription_required {background:#5b2424;color:#ffe3df}
   button.secondary, input {background:#202a32;color:#f5fafa;border-color:#5b7078}
 }
+
+.user-details{border:1px solid #c9ddd7;border-radius:12px;padding:24px;max-width:min(700px,92vw);max-height:85vh;overflow:auto;color:#143747}.user-details::backdrop{background:rgba(9,29,39,.55)}.user-details h2{margin-top:0}.user-details table{margin:14px 0 20px}.user-details td:first-child{font-weight:700;color:#23574d}
