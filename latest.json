@@ -1,6 +1,6 @@
 {
-  "version": "5.10.7",
-  "downloadUrl": "https://github.com/rajeevkumardas7-del/secure-measurement-assistant-website/releases/download/v5.10.7/SECURE-Measurement-Assistant-Setup-5.10.7.exe",
-  "sha256": "1febd537b0cfc1ac87248f481bc87aa183f4179e9e83423ae65338d66224ebd5",
-  "notes": "Combined SECURE and E-MB Windows update with verified email and password registration and sign-in. Installed SECURE and E-MB self-tests passed. Live verification email delivery, PayU payment and portal automation were not tested."
+  "version": "5.10.8",
+  "downloadUrl": "https://github.com/rajeevkumardas7-del/secure-measurement-assistant-website/releases/download/v5.10.8/SECURE-Measurement-Assistant-Setup-5.10.8.exe",
+  "sha256": "e92c77c1b455814b569345b5d880b376c8e845379d9bfd6ebc50193dcab7de6a",
+  "notes": "SECURE and E-MB Windows update. Older SECURE versions require this release. Includes manual Google sign-in, email/mobile password sign-in, registration details, password reset, Contact admin, and top-of-Overview access status. Installed SECURE and E-MB self-tests passed. Live payment and real sign-in were not exercised."
 }
