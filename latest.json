@@ -1,6 +1,6 @@
 {
-  "version": "5.10.11",
-  "downloadUrl": "https://github.com/rajeevkumardas7-del/secure-measurement-assistant-website/releases/download/v5.10.11/SECURE-Measurement-Assistant-Setup-5.10.11.exe",
-  "sha256": "bc5c4f1fd96b121082c6ae48f640f7f23fa626979a867ca2e598fe73e928f0b8",
-  "notes": "Combined SECURE and E-MB update. The ₹100 monthly plan grants 30 days of access and 10 completed automations per rolling 24-hour cycle. A separate ₹100 PayU pack adds 10 extra automation credits. The installer replaces old bundled runtime files and creates a desktop shortcut. Installed SECURE and E-MB self-tests passed. A live paid transaction and Google sign-in were not exercised."
+  "version": "5.10.12",
+  "downloadUrl": "https://github.com/rajeevkumardas7-del/secure-measurement-assistant-website/releases/download/v5.10.12/SECURE-Measurement-Assistant-Setup-5.10.12.exe",
+  "sha256": "ab3b029ded1f4bcdcbda06f3b2e8876c3759c711072a8115755343d395d5398b",
+  "notes": "SECURE and E-MB Windows repair. A completed automation is reported as recorded only after the server confirms it; a daily-limit or expired-access denial remains visible for retry. The ₹100 monthly plan includes 10 completed automations per rolling 24-hour cycle, with a separate ₹100 pack for 10 extra credits. Installed SECURE and E-MB self-tests passed. A live PayU transaction was not exercised."
 }
