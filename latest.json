@@ -1,6 +1,6 @@
 {
-  "version": "5.10.10",
-  "downloadUrl": "https://github.com/rajeevkumardas7-del/secure-measurement-assistant-website/releases/download/v5.10.10/SECURE-Measurement-Assistant-Setup-5.10.10.exe",
-  "sha256": "1582a9261bb79ead7a3ab346afc58601b09c29fcf869e1d11389b11c127e071f",
-  "notes": "SECURE and E-MB Windows update. Fixes Firebase email registration verification and lets an interrupted registration resume using the same email and password. Installed SECURE and E-MB self-tests passed. Live registration identity verification was checked with a disposable Firebase account that was removed afterward. Live Google sign-in and PayU payment were not exercised."
+  "version": "5.10.11",
+  "downloadUrl": "https://github.com/rajeevkumardas7-del/secure-measurement-assistant-website/releases/download/v5.10.11/SECURE-Measurement-Assistant-Setup-5.10.11.exe",
+  "sha256": "bc5c4f1fd96b121082c6ae48f640f7f23fa626979a867ca2e598fe73e928f0b8",
+  "notes": "Combined SECURE and E-MB update. The ₹100 monthly plan grants 30 days of access and 10 completed automations per rolling 24-hour cycle. A separate ₹100 PayU pack adds 10 extra automation credits. The installer replaces old bundled runtime files and creates a desktop shortcut. Installed SECURE and E-MB self-tests passed. A live paid transaction and Google sign-in were not exercised."
 }
