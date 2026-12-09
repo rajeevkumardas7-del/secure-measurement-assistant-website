@@ -1,6 +1,6 @@
 {
-  "version": "5.10.14",
-  "downloadUrl": "https://github.com/rajeevkumardas7-del/secure-measurement-assistant-website/releases/download/v5.10.14/SECURE-Measurement-Assistant-Setup-5.10.14.exe",
-  "sha256": "0722c1f21cb57645a0724bc50b6c2c22e10ab33ab47878d38b21aaa6dd14906a",
-  "notes": "Supports the new E-MB Measurement Book layout, captures activity and material details, and uses the rates shown for each selected work. Includes estimate OCR corrections and automatic continuation after recoverable item errors."
+  "version": "5.10.15",
+  "downloadUrl": "https://github.com/rajeevkumardas7-del/secure-measurement-assistant-website/releases/download/v5.10.15/SECURE-Measurement-Assistant-Setup-5.10.15.exe",
+  "sha256": "fa8bc8acca173ddd8eb3bd755b0a96ba6f7a51efe77dd016a397a0a987ae440f",
+  "notes": "Adds Valuation Detailed (2026) for stage-wise E-MB valuation. Import estimate measurements, record site rows and export an engineer copy in Excel or PDF with one quantity-equivalent portal entry row and captured labour and material rates."
 }
