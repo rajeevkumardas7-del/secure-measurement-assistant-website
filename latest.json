@@ -1,6 +1,6 @@
 {
-  "version": "5.10.15",
-  "downloadUrl": "https://github.com/rajeevkumardas7-del/secure-measurement-assistant-website/releases/download/v5.10.15/SECURE-Measurement-Assistant-Setup-5.10.15.exe",
-  "sha256": "fa8bc8acca173ddd8eb3bd755b0a96ba6f7a51efe77dd016a397a0a987ae440f",
-  "notes": "Adds Valuation Detailed (2026) for stage-wise E-MB valuation. Import estimate measurements, record site rows and export an engineer copy in Excel or PDF with one quantity-equivalent portal entry row and captured labour and material rates."
+  "version": "5.10.16",
+  "downloadUrl": "https://github.com/rajeevkumardas7-del/secure-measurement-assistant-website/releases/download/v5.10.16/SECURE-Measurement-Assistant-Setup-5.10.16.exe",
+  "sha256": "eae70e4b6f2060309484611d650bdbc30efd32374ea96c3df39e9d1e3fa0acde",
+  "notes": "Improves site measurement scrolling and layout, shows progress during PDF reading and portal capture, calculates material valuations from uploaded estimate BOQ rates, captures all three E-MB labour rates, and adds a manual Muster Roll Amount field."
 }
