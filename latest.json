@@ -1,6 +1,6 @@
 {
-  "version": "5.10.16",
-  "downloadUrl": "https://github.com/rajeevkumardas7-del/secure-measurement-assistant-website/releases/download/v5.10.16/SECURE-Measurement-Assistant-Setup-5.10.16.exe",
-  "sha256": "eae70e4b6f2060309484611d650bdbc30efd32374ea96c3df39e9d1e3fa0acde",
-  "notes": "Improves site measurement scrolling and layout, shows progress during PDF reading and portal capture, calculates material valuations from uploaded estimate BOQ rates, captures all three E-MB labour rates, and adds a manual Muster Roll Amount field."
+  "version": "5.10.17",
+  "downloadUrl": "https://github.com/rajeevkumardas7-del/secure-measurement-assistant-website/releases/download/v5.10.17/SECURE-Measurement-Assistant-Setup-5.10.17.exe",
+  "sha256": "a02f680148216a9640968dda57c48ecea940d0f054fdd93de27c4734be69818f",
+  "notes": "After site measurements are completed, calculate and aggregate material BOQ quantities across valued items. Use the selected work's captured E-MB material rates, show labour payment totals, and export the note sheet and redesigned engineer report on Complete."
 }
