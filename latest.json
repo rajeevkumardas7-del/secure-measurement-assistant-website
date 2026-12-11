@@ -1,6 +1,6 @@
 {
-  "version": "5.10.17",
-  "downloadUrl": "https://github.com/rajeevkumardas7-del/secure-measurement-assistant-website/releases/download/v5.10.17/SECURE-Measurement-Assistant-Setup-5.10.17.exe",
-  "sha256": "a02f680148216a9640968dda57c48ecea940d0f054fdd93de27c4734be69818f",
-  "notes": "After site measurements are completed, calculate and aggregate material BOQ quantities across valued items. Use the selected work's captured E-MB material rates, show labour payment totals, and export the note sheet and redesigned engineer report on Complete."
+  "version": "5.10.18",
+  "downloadUrl": "https://github.com/rajeevkumardas7-del/secure-measurement-assistant-website/releases/download/v5.10.18/SECURE-Measurement-Assistant-Setup-5.10.18.exe",
+  "sha256": "cb6ee59272934cb7081fb3f9539e1be48063a8a6dfeebfc39f8f8016adadfa66",
+  "notes": "Saved Google or email sign-in restores when reopening the app. Login remains responsive when the licensing service starts slowly."
 }
