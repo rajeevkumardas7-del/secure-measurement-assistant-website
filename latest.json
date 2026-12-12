@@ -1,6 +1,6 @@
 {
-  "version": "6.00.00",
-  "downloadUrl": "https://github.com/rajeevkumardas7-del/secure-measurement-assistant-website/releases/download/v6.00.00/SECURE-Measurement-Assistant-Setup-6.00.00.exe",
-  "sha256": "e1a20e9657cc5d1b83e4cf231bef19dbd8f4022ddd30e2f97cd147b56e449066",
-  "notes": "SECURE and E-MB 6.00.00. Note sheet fields and Hindi block name, clearer valuation tables, one-work lock, estimate-row copy, and restored sign-in licence fix."
+  "version": "6.10.00",
+  "downloadUrl": "https://github.com/rajeevkumardas7-del/secure-measurement-assistant-website/releases/download/v6.10.00/SECURE-Measurement-Assistant-Setup-6.10.00.exe",
+  "sha256": "91a2c5c7a8e4630d219b044570ff822ae93d4e7f8c01ccc7fa17e7a8b465d4f8",
+  "notes": "SECURE and E-MB 6.10.00. Maximized workspaces, selected-work E-File capture, improved E-MB units and amounts, Measurement Book number lookup, and dated previous-valuation note sheets."
 }
