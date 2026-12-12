@@ -1,6 +1,6 @@
 {
-  "version": "5.10.18",
-  "downloadUrl": "https://github.com/rajeevkumardas7-del/secure-measurement-assistant-website/releases/download/v5.10.18/SECURE-Measurement-Assistant-Setup-5.10.18.exe",
-  "sha256": "cb6ee59272934cb7081fb3f9539e1be48063a8a6dfeebfc39f8f8016adadfa66",
-  "notes": "Saved Google or email sign-in restores when reopening the app. Login remains responsive when the licensing service starts slowly."
+  "version": "6.00.00",
+  "downloadUrl": "https://github.com/rajeevkumardas7-del/secure-measurement-assistant-website/releases/download/v6.00.00/SECURE-Measurement-Assistant-Setup-6.00.00.exe",
+  "sha256": "e1a20e9657cc5d1b83e4cf231bef19dbd8f4022ddd30e2f97cd147b56e449066",
+  "notes": "SECURE and E-MB 6.00.00. Note sheet fields and Hindi block name, clearer valuation tables, one-work lock, estimate-row copy, and restored sign-in licence fix."
 }
