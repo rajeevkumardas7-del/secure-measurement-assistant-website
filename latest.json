@@ -1,6 +1,6 @@
 {
-  "version": "6.10.00",
-  "downloadUrl": "https://github.com/rajeevkumardas7-del/secure-measurement-assistant-website/releases/download/v6.10.00/SECURE-Measurement-Assistant-Setup-6.10.00.exe",
-  "sha256": "91a2c5c7a8e4630d219b044570ff822ae93d4e7f8c01ccc7fa17e7a8b465d4f8",
-  "notes": "SECURE and E-MB 6.10.00. Maximized workspaces, selected-work E-File capture, improved E-MB units and amounts, Measurement Book number lookup, and dated previous-valuation note sheets."
+  "version": "6.10.01",
+  "downloadUrl": "https://github.com/rajeevkumardas7-del/secure-measurement-assistant-website/releases/download/v6.10.01/SECURE-Measurement-Assistant-Setup-6.10.01.exe",
+  "sha256": "4720fc0dc4c3937ac453b0a2d598630651c39aa33440df782e2d6f76b4f45ecf",
+  "notes": "SECURE and E-MB 6.10.01. Cumulative Bill of Work with dated portal muster payments, current Engineer Valuation Summary, improved note sheet capture, and refined report layouts."
 }
