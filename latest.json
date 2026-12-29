@@ -1,6 +1,6 @@
 {
-  "version": "6.10.01",
-  "downloadUrl": "https://github.com/rajeevkumardas7-del/secure-measurement-assistant-website/releases/download/v6.10.01/SECURE-Measurement-Assistant-Setup-6.10.01.exe",
-  "sha256": "4720fc0dc4c3937ac453b0a2d598630651c39aa33440df782e2d6f76b4f45ecf",
-  "notes": "SECURE and E-MB 6.10.01. Cumulative Bill of Work with dated portal muster payments, current Engineer Valuation Summary, improved note sheet capture, and refined report layouts."
+  "version": "6.10.03",
+  "downloadUrl": "https://github.com/rajeevkumardas7-del/secure-measurement-assistant-website/releases/download/v6.10.03/SECURE-Measurement-Assistant-Setup-6.10.03.exe",
+  "sha256": "63da777f2b798cc4836789a5e634acc2f7aa10b5de74fec34b5b4b5666e94c48",
+  "notes": "Required update. E-MB opens without a SECURE account. SECURE remembers your sign-in on the same Windows PC. Includes automation recovery fixes."
 }
