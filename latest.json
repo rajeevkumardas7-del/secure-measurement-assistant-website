@@ -1,6 +1,6 @@
 {
-  "version": "6.10.03",
-  "downloadUrl": "https://github.com/rajeevkumardas7-del/secure-measurement-assistant-website/releases/download/v6.10.03/SECURE-Measurement-Assistant-Setup-6.10.03.exe",
-  "sha256": "63da777f2b798cc4836789a5e634acc2f7aa10b5de74fec34b5b4b5666e94c48",
-  "notes": "Required update. E-MB opens without a SECURE account. SECURE remembers your sign-in on the same Windows PC. Includes automation recovery fixes."
+  "version": "6.20",
+  "downloadUrl": "https://github.com/rajeevkumardas7-del/secure-measurement-assistant-website/releases/download/v6.20/SECURE-Measurement-Assistant-Setup-6.20.exe",
+  "sha256": "bbd1ac1a56a168f1d12e790b09ce041ba0ca3708838e9db0a25419274343c558",
+  "notes": "Required update. Improved estimate PDF reading, table alignment and text sizing. SECURE continues past unavailable item codes and lists them at the end."
 }
