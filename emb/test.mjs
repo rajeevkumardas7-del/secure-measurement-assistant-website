@@ -1,7 +1,9 @@
 // Run with node --test emb/test.mjs. No user files or portal connections.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {work,activity,measure,summary,remaining,valuation,complete,dates,bill,expression,fmtDate} from './valuation.mjs'
+import {work,activity,matching,prior,target,materialRate,measure,summary,remaining,valuation,complete,dates,bill,expression,fmtDate} from './valuation.mjs'
+import {dataTable,categoryBill,records} from './tables.mjs'
+import {documentFor,workbook} from './exports.mjs'
 import {example} from './library.mjs'
 import {checkWork,capture,mergeEstimate,estimate,readWork} from './import.mjs'
 import {report,preview,word} from './reports.mjs'
@@ -167,4 +169,126 @@ test('HTML and Word exports escape untrusted labels and preserve historical name
     assert.match(xml,/<w:tbl>/)
     if(type!=='history')assert.match(xml,/&lt;img src=x&gt; &amp; Example/)
   }
+})
+
+test('matching previous is the default for a fresh stage and does not spend any balance',()=>{
+  const w=example(),a=w.items[0]
+  w.items.forEach(r=>r.site=[])
+  assert(matching(w))
+  assert.equal(target(w,a).toFixed(),'30')
+  w.stage.mode='match'
+  a.site=[['29','','','','']]
+  assert.throws(()=>complete(w),/Match the recorded/)
+  a.site=[['2','(10+20)/2','','','']]
+  const h=complete(w)
+  assert.equal(h.mode,'match')
+  assert.equal(w.history.length,1)
+  assert.equal(w.matches.length,1)
+  assert.equal(remaining(w,a).toFixed(),'30')
+  assert.equal(records(w).length,2)
+  checkWork(w)
+  w.stage.mode='new'
+  a.site=[['2','','','','']]
+  complete(w)
+  assert.equal(prior(w,a).toFixed(),'32')
+  assert.equal(remaining(w,a).toFixed(),'28')
+  assert.equal(bill(w,w.stage.date).list.length,2)
+  const bad=structuredClone(w)
+  bad.history.push(bad.matches.pop())
+  assert.throws(()=>checkWork(bad),/Matched/)
+})
+test('lumps need no item code, enter the gross once and appear only on the chosen bill',()=>{
+  const w=example()
+  w.stage.lumps=[{description:'Other costs',amount:'15',bill:'overall'},...['un','mat','semi','skill'].map((bill,i)=>({description:'Charge '+i,bill,amount:String(10+i)}))]
+  const h=complete(w)
+  assert.equal(h.amount,'13010.01')
+  for(const [i,k] of ['un','mat','semi','skill'].entries()){
+    const t=categoryBill(h,k)
+    assert.equal(t.rows.length,2)
+    assert.equal(t.rows[1][0],'')
+    assert.equal(t.rows[1][5],String(10+i))
+    assert.match(t.note,/15.00/)
+  }
+  checkWork(w)
+  h.lumps[0].amount='700'
+  assert.equal(w.history.at(-1).lumps[0].amount,'15')
+  w.history.at(-1).lumps[0].amount='22'
+  assert.throws(()=>checkWork(w),/totals/)
+  for(const bad of ['-1','0','1.005','12x']){
+    w.stage.lumps=[{description:'x',bill:'mat',amount:bad}]
+    assert.throws(()=>complete(w))
+  }
+})
+test('material bill subtracts the estimate charges exactly once, never from another bill',()=>{
+  const w=example(),a=w.items[2]
+  Object.assign(a,{rate:'3670.403048',un:'570',semi:'39.96',skill:'23.70',extra:'141.169348',site:[['5.308','','','','']]})
+  w.stage.lumps=[{bill:'mat',amount:'12.30',description:'Display board'}]
+  assert.equal(materialRate(a),'3036.743048')
+  const h=complete(w)
+  const t=categoryBill(h,'mat')
+  assert.equal(t.gross,'16131.33')
+  assert.equal(t.extra,'749.33')
+  assert.equal(t.net,'15382.00')
+  assert.equal(categoryBill(h,'un').net,'3025.56')
+  assert.equal(categoryBill(h,'skill').net,'125.80')
+  assert.equal(categoryBill(h,'semi').net,'212.11')
+  assert.equal(t.summary[1][1],'Less extra charges')
+  assert.equal(t.summary[2][1],'Net material payable')
+  assert.equal(categoryBill(h,'mat').net,t.net)
+  h.rows[0].extra=null
+  assert.equal(categoryBill(h,'mat').net,null)
+  assert.match(categoryBill(h,'mat').note,/Incomplete/)
+})
+test('SECURE cost analysis reads labour, material and charged share, including replacements',()=>{
+  const page=[]
+  const line=(y,...texts)=>texts.forEach((t,i)=>{if(t)page.push([36+i*60,y,t])})
+  line(40,'1','79.01.01','--','Site clearance')
+  line(66,'Sl No','Description','No','L','B','D','CF','Quantity','Remark')
+  line(90,'1','Stage','2','5',null,null,null,'10')
+  line(120,'LIST')
+  line(130,'0115','Coolie',null,'Day','0.01','300','3','0.1','30')
+  line(140,'0128','Mate',null,'Day','0.01','444','4.44','0.1','44.40')
+  line(150,'0123','Mason',null,'Day','0.01','474','4.74','0.1','47.40')
+  line(160,'0295','Aggregate',null,'cum','0.4','100','40','4','400')
+  line(170,'0293','Aggregate',null,'cum','-0.1','100','-10','-1','-100')
+  line(190,'Total Quantity')
+  line(200,'Say','10.000 cum','@ (cum) 44.18 /')
+  const a=estimate([page]).items[0]
+  assert.deepEqual([a.un,a.semi,a.skill,a.mat,a.extra],['3','4.44','4.74','32','2'])
+})
+test('each valuation date gets a nine-column section with every item including zero quantities',()=>{
+  const w=example()
+  complete(w)
+  const t=dataTable(w,'muster')
+  assert.equal(t.cols.length,21)
+  assert.equal(t.rows.length,3)
+  assert.equal(t.rows[2][3],'0')
+  assert.equal(t.rows[0][12],'0')
+  assert.match(t.groups[0],/101, 102.*30\/09\/2026/)
+  assert.equal(t.rows[2][12],'2.424')
+  assert.equal(documentFor(w,t).content.filter(b=>b.table).length,2)
+  const excel=unzipSync(workbook(w,t))
+  const sheet=strFromU8(excel['xl/worksheets/sheet1.xml'])
+  assert.match(sheet,/D4:L4/)
+  assert.match(sheet,/M4:U4/)
+  assert.match(sheet,/<c r="M8" s="4" t="n"><v>2.424<\/v>/)
+  assert.doesNotMatch(sheet,/ s="\d\d+"/)
+  w.items[0].name='=1+1 <danger> & name'
+  const safe=strFromU8(unzipSync(workbook(w,dataTable(w,'sanction')))['xl/worksheets/sheet1.xml'])
+  assert.match(safe,/=1\+1 &lt;danger&gt; &amp; name/)
+  assert.doesNotMatch(safe,/<f>/)
+})
+test('bill snapshots retain earlier rates and current quantities never alter earlier dates',()=>{
+  const w=example()
+  const before=dataTable(w,'previous').rows[0]
+  w.items[0].un='5'
+  w.items[0].rate='6.50'
+  const after=dataTable(w,'previous').rows[0]
+  assert.deepEqual(before,after)
+  assert.equal(after[4],'3.24')
+  assert.equal(after[5],'97.20')
+  assert.equal(after[6],'0.1296')
+  const h=w.history[0]
+  h.rows[0].extra='1000.00'
+  assert.throws(()=>checkWork(w),/deduction/)
 })

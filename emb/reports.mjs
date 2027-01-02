@@ -90,8 +90,12 @@ export function report(w,kind,h){
     if(w.items.some(a=>blank(a.prev)||D(a.prev).gt(0)))blocks.push('Opening quantities without dated valuations are excluded. This bill is partial.')
     if(b.list.some(r=>r.warnings.length))blocks.push('Some records are incomplete. Verify the rates, payments and BOQ before using this bill.')
   }
+  const additions=kind==='bill'?w.history.filter(r=>r.date<=h.date):h?[h]:[]
+  const lumpRows=additions.flatMap(r=>(r.lumps||[]).map(l=>[fmtDate(r.date),l.description,({un:'Labour',mat:'Material',semi:'Semi-skilled',skill:'Skilled',overall:'Overall only'})[l.bill],money(l.amount)]))
+  if(lumpRows.length)blocks.push('Lump sums included in the gross valuation',table(['Date','Description','Assigned to','Amount ₹'],lumpRows))
+  if(h?.mode==='match')blocks.push('Matched previous work. These quantities have not been added to the sanction balance again.')
   if(h&&kind!=='bill')blocks.push(...h.warnings)
-  blocks.push('Prepared in E-MB Online. A dash means unavailable. Verify against the signed work records before payment.')
+  blocks.push('Prepared in SECURE Valuation. A dash means unavailable. Verify against the signed work records before payment.')
   return {title:titles[kind],blocks}
 }
 export function preview(report){

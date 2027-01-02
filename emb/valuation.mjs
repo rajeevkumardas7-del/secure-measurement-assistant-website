@@ -5,6 +5,7 @@ export const blank = x=>x==null || String(x).trim()===''
 export const sum = values=>values.reduce((s,v)=>s.plus(v),D(0))
 export const fields=['No.','L','B','D','CF']
 export const trades=['un','semi','skill']
+export const bills={un:'Labour',mat:'Material',semi:'Semi-skilled',skill:'Skilled'}
 export const rateNames=['Unskilled','Semi-skilled','Skilled']
 export const today=()=>{const now=new Date();return new Date(now-now.getTimezoneOffset()*60000).toISOString().slice(0,10)}
 export const stage=()=>({date:today(),mb:'',page:'',roll:'',from:'',to:'',days:'',wage:'',paid:'',semiPaid:'',skillPaid:'',materialPaid:'',remarks:'',progress:'',engineer:''})
@@ -99,18 +100,40 @@ export function materialBalance(w,m){
   const used=sum(w.history.flatMap(h=>h.materials.filter(v=>key(v.code)===key(m.code)).map(v=>v.q)))
   return number(m.total).minus(m.prev).minus(used)
 }
+// Old drafts with measurements were new entries. Keep their original meaning.
+export const matching=w=>w.stage.mode?w.stage.mode==='match':
+  !w.items.some(a=>a.site.length)&&(w.history.length>0||w.items.some(a=>!blank(a.prev)&&D(a.prev).gt(0)))
+export const target=(w,a)=>matching(w)?prior(w,a):remaining(w,a)
+export function materialRate(a){
+  if(!blank(a.mat))return a.mat
+  if(blank(a.rate)||trades.some(k=>blank(a[k])))return null
+  const net=D(a.rate).minus(sum(trades.map(k=>a[k])))
+  return net.lt(0)?null:net.toFixed()
+}
+export function checkLumps(lumps=[]){
+  check(Array.isArray(lumps),'Invalid lump sums.')
+  for(const l of lumps){
+    check(l&&typeof l.description==='string'&&l.description.trim()&&(l.bill==='overall'||Object.hasOwn(bills,l.bill)),'Check the lump sum and bill category.')
+    check(number(l.amount,'Lump sum').gt(0)&&/^\d+(\.\d{1,2})?$/.test(l.amount),'Use a positive lump sum with up to two decimal places.')
+  }
+}
+export const gross=(rows,lumps=[])=>totalOf([...rows,...lumps],'amount')
 export function validateItem(a){
   check(a.code.trim()&&a.name.trim()&&a.unit.trim(),'Enter code, name and unit.')
-  for(const k of ['total','prev','rate',...trades])if(!blank(a[k]))number(a[k],k)
+  for(const k of ['total','prev','rate','mat','extra',...trades])if(!blank(a[k]))number(a[k],k)
   check(!blank(a.total),'Enter the sanctioned quantity.')
-  check(!blank(a.prev),'Confirm the opening quantity in Sanction data. Enter 0 only for a new work.')
+  check(!blank(a.prev),'Confirm the opening quantity in Sanction detail. Enter 0 only for a new work.')
   if(trades.every(k=>!blank(a[k]))&&!blank(a.rate))check(sum(trades.map(k=>a[k])).lte(a.rate),'The labour rates exceed the item rate. Check the portal.')
+  const mat=materialRate(a)
+  if(!blank(mat)&&!blank(a.rate)&&trades.every(k=>!blank(a[k])))check(sum([mat,...trades.map(k=>a[k])]).minus(a.rate).abs().lt('0.000001'),'The four rates must add up to the total rate.')
+  if(!blank(a.extra))check(!blank(mat)&&D(a.extra).lte(mat),'Extra charges cannot exceed the material rate.')
 }
 export function valuation(w){
   const rows=[],issues=[],warnings=[],used=new Map()
-  const s=w.stage
+  const s=w.stage,match=matching(w),lumps=s.lumps??[]
+  checkLumps(lumps)
   if(!w.name.trim()||!w.code.trim())issues.push('Enter the work name and code in Work details.')
-  if(!validDate(s.date) || w.history.some(h=>h.date>s.date))issues.push('Choose a date on or after the latest valuation.')
+  if(!validDate(s.date) || !match&&w.history.some(h=>h.date>s.date))issues.push('Choose a date on or after the latest valuation.')
   if(s.from&&s.to&&s.from>s.to)issues.push('Check the muster roll period.')
   for(const k of ['days','wage','paid','semiPaid','skillPaid','materialPaid'])if(!blank(s[k]))number(s[k],k)
   let hasRecipe=true
@@ -121,13 +144,16 @@ export function valuation(w){
       validateItem(a)
       check(q.gt(0),'Net site quantity must be positive.')
       if(a.site.length>1)check(measure(portal).q.minus(q).abs().lte('0.0000001'),'Check the equivalent portal row. The site total cannot be reproduced.')
-      check(q.lte(remaining(w,a)),'Site quantity exceeds the balance.')
+      if(match){
+        check(q.minus(prior(w,a)).abs().lt('0.00005'),'Match the recorded quantity of '+qty(prior(w,a))+' or choose New quantity.')
+      }else check(q.lte(remaining(w,a)),'Site quantity exceeds the balance.')
       check(!blank(a.rate),'Enter the sanction or portal rate.')
     }catch(e){issues.push((a.code||'Activity')+' · '+e.message)}
     const parts=trades.map(k=>amount(q,a[k]))
     if(parts.includes(null))warnings.push(a.code+' · Labour split incomplete. Enter 0 only for confirmed zero rates.')
-    const {id,code,name,unit,rate,estimate,site}=a
-    rows.push({id,code,name,unit,rate,estimate,site,portal,q:q.toFixed(),amount:amount(q,rate),rates:trades.map(k=>a[k]),un:parts[0],semi:parts[1],skill:parts[2],labour:parts.includes(null)?null:sum(parts).toFixed(2)})
+    const {id,code,name,unit,rate,estimate,site,extra}=a,matRate=materialRate(a)
+    if(blank(extra)&&!blank(matRate)&&D(matRate).gt(0))warnings.push(code+' · Confirm extra charges per unit before using the net material bill.')
+    rows.push({id,code,name,unit,rate,estimate,site,portal,matRate,mat:amount(q,matRate),extra:blank(matRate)?null:D(matRate).isZero()?'0.00':amount(q,extra),q:q.toFixed(),amount:amount(q,rate),rates:trades.map(k=>a[k]),un:parts[0],semi:parts[1],skill:parts[2],labour:parts.includes(null)?null:sum(parts).toFixed(2)})
     if(!a.recipe.length&&!a.noMaterials){hasRecipe=false;warnings.push(code+' · No material recipe confirmed.')}
     for(const component of a.recipe){
       const k=key(component.code)
@@ -135,34 +161,37 @@ export function valuation(w){
       used.set(k,(used.get(k)||D(0)).plus(n))
     }
   }
-  if(!rows.length)issues.push('Add a site measurement to begin.')
+  if(!rows.length&&!lumps.length)issues.push('Add a site measurement to begin.')
   const materials=[]
   for(const [k,n] of used){
     const m=w.materials.find(x=>key(x.code)===k)
     if(!m){issues.push('Missing material '+k);continue}
     const balance=materialBalance(w,m)
-    if(n.lt('-0.0000001'))issues.push(m.code+' · Net material use is negative. Check the base and replacement activities.')
-    if(balance&&n.minus(balance).gt('0.0000001'))issues.push(m.code+' · Material quantity exceeds the balance.')
+    if(n.lt('-0.0000001'))(match?warnings:issues).push(m.code+' · Net material use is negative. Check the base and replacement activities.')
+    if(!match&&balance&&n.minus(balance).gt('0.0000001'))issues.push(m.code+' · Material quantity exceeds the balance.')
     if(blank(m.rate)||!m.unit||!balance)warnings.push(m.code+' · Confirm material unit, balance and rate from E-MB.')
     materials.push({...m,balance:balance?.toFixed()??null,q:n.toFixed(),amount:amount(n,m.rate)})
   }
   const max=blank(s.days)||blank(s.wage)?null:amount(s.days,s.wage)
   const un=totalOf(rows,'un')
-  if(max!==null&&un!==null&&D(un).gt(max))issues.push('Unskilled labour exceeds person days × daily wage.')
+  if(!match&&max!==null&&un!==null&&D(un).gt(max))issues.push('Unskilled labour exceeds person days × daily wage.')
   const previous=totalOf(w.history,'un')
   const labourBalance=blank(w.sanctionLabour)||previous===null?null:D(w.sanctionLabour).minus(previous).toFixed(2)
-  if(labourBalance!==null&&un!==null&&D(un).gt(labourBalance))issues.push('Unskilled labour exceeds the remaining labour sanction.')
+  if(!match&&labourBalance!==null&&un!==null&&D(un).gt(labourBalance))issues.push('Unskilled labour exceeds the remaining labour sanction.')
   const available=max===null||un===null?null:D(max).minus(un).toFixed(2)
-  return {...s,id:crypto.randomUUID(),rows,materials,issues,warnings,max,un,previous,labourBalance,available,amount:totalOf(rows,'amount'),labour:totalOf(rows,'labour'),material:hasRecipe?totalOf(materials,'amount'):null}
+  return {...s,mode:match?'match':'new',lumps,id:crypto.randomUUID(),rows,materials,issues,warnings,max,un,previous,labourBalance,available,amount:gross(rows,lumps),labour:totalOf(rows,'labour'),material:hasRecipe?totalOf(materials,'amount'):null}
 }
 export function complete(w){
   const current=valuation(w)
   check(!current.issues.length,current.issues.join(' '))
   current.work={name:w.name,code:w.code,gram:w.gram,gp:w.gp,block:w.block}
-  w.history.push(structuredClone(current))
+  // A reconciliation is a separate report. It must never consume the sanction twice.
+  const records=current.mode==='match'?(w.matches??=[]):w.history
+  records.push(structuredClone(current))
   for(const a of w.items)a.site=[]
   w.stage=stage()
-  w.stage.date=current.date>today()?current.date:today()
+  w.stage.date=[today(),current.date,...w.history.map(h=>h.date)].sort().at(-1)
+  return current
 }
 export function dates(w){
   const days=[...new Set(w.history.map(h=>h.date))].sort()

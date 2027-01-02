@@ -51,6 +51,9 @@ export function example(){
   const clearing=add('79.01.01','Site clearance and cutting grass','sqm','60','3.3696','3.24','0','0',['1','10','6','',''])
   const earth=add('79.03.01b','Earthwork in bulk','cum','32','208.10','200.10','0','0',['1','8','4','1',''])
   const slab=add('79.04.13b','Cement concrete in foundation and plinth','cum','5.31','5342','570','239.60','31.20',['1','17.7','2','0.15',''])
+  clearing.extra='0.1296'
+  earth.extra='8'
+  slab.extra='1605.6263'
   slab.noMaterials=false
   slab.recipe=[{code:'0367',factor:'0.22'},{code:'0982',factor:'0.47'},{code:'0295',factor:'0.24'},{code:'0293',factor:'0.65'}]
   w.materials=[['0367','Portland cement','tonne','1.1682','6627.88'],['0982','Coarse sand','cum','2.4957','448.67'],['0295','Stone aggregate, 20 mm','cum','1.2744','1313.33'],['0293','Stone aggregate, 40 mm','cum','3.4515','1149.4']].map(([code,name,unit,total,rate])=>({code,name,unit,total,rate,prev:'0'}))

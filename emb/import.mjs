@@ -1,7 +1,43 @@
-import {work,activity,material,key,D,measure,number,blank,check,stage,sum,totalOf,validDate,coefficient,summary} from './valuation.mjs'
+import {work,activity,material,key,D,measure,number,blank,check,stage,sum,totalOf,validDate,coefficient,summary,checkLumps,gross,amount} from './valuation.mjs'
 
 const clean=v=>String(v??'').trim()
 const num=v=>clean(v).replace(/,/g,'')
+// Chhattisgarh labour categories. Prices come from this PDF, never from a fixed annual wage.
+const groups={un:['0114','0115'],semi:['0103','0112','0124','0125','0128','0141'],skill:['0102','0111','0116','0123','0126','0130','0131','0133']}
+const tradeOf=code=>Object.keys(groups).find(t=>groups[t].includes(code))
+const digits=v=>/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(v)
+const printedRate=(perUnit,amount,quantity)=>{
+  const cost=number(amount)
+  if(perUnit!==null&&perUnit.times(quantity).minus(cost).abs().lte('0.0050001'))return perUnit
+  return cost.div(quantity)
+}
+function readRates(a,w){
+  const entries=a.labourLines||[]
+  const rates={un:D(0),semi:D(0),skill:D(0)}
+  const q=digits(a.total)&&number(a.total).gt(0)?number(a.total):null
+  let complete=!!a.hasList&&!!(entries.length||a.recipe.length)
+  for(const line of entries){
+    const group=tradeOf(line.code)
+    if(!group||!digits(line.price)||!digits(line.factor)){
+      w.warnings.push(a.code+' · Check labour '+line.code+' and enter the missing rates.')
+      complete=false
+      continue
+    }
+    let part=number(line.factor).times(number(line.price))
+    if(q&&digits(line.amount))part=printedRate(part,line.amount,q)
+    rates[group]=rates[group].plus(part)
+  }
+  if(q&&digits(a.unWage))rates.un=printedRate(rates.un,a.unWage,q)
+  for(const t of Object.keys(groups)){
+    if(complete||(t==='un'&&q&&digits(a.unWage)))a[t]=rates[t].toDecimalPlaces(12).toFixed()
+  }
+  if(complete&&digits(a.rate)){
+    const residual=number(a.rate).minus(sum([a.un,a.semi,a.skill]))
+    if(residual.gte(0))a.mat=residual.toDecimalPlaces(12).toFixed()
+    else w.warnings.push(a.code+' · Check the material rate. Wages exceed this total rate.')
+  }
+  if(complete&&!a.recipe.length)a.noMaterials=true
+}
 const codeOf=s=>clean(s).replace(/\s/g,'').replace(/\.(?=[A-Za-z]$)/,'')
 const dateOf=v=>{
   const s=clean(v)
@@ -47,13 +83,18 @@ export function estimate(pages){
     if(Math.abs(x-origin)>4)continue
     if(/^deduction/i.test(t)){deduct=true;continue}
     if(/^details$/i.test(t)){deduct=false;continue}
-    if(t==='LIST'){mode='list';continue}
+    if(t==='LIST'){a.hasList=true;mode='list';continue}
+    if(/^Unskilled wage$/i.test(t)&&digits(num(next(1)))){a.unWage=num(next(1));continue}
     if(t==='Total Quantity'){mode='total';continue}
     if(t==='Say'){
       const say=next(1).match(/^([\d.,]+)\s*(.+?)$/)
       if(say){a.total=num(say[1]);a.unit=say[2].trim()}
       const rate=cells.slice(i+1,i+7).map(c=>c[2]).join(' ').match(/@\s*\([^)]*\)\s*([\d.,]+)\s*\//)
-      if(rate)a.rate=num(rate[1])
+      if(rate){
+        a.rate=num(rate[1])
+        const cost=num(next(4))
+        if(digits(cost))a.sanctionAmount=cost
+      }
       mode='';continue
     }
     if(!cols||!(mode==='measure'&&/^\d+$/.test(t)||mode==='list'&&/^[a-z]*\d+$/i.test(t)))continue
@@ -72,14 +113,21 @@ export function estimate(pages){
       a.estimate.push({description:parts[1],values,printed,verified})
     }else{
       const factor=num(parts[4]),unit=parts[3]
-      if(/^01/.test(t)&&/^days?$/i.test(unit))continue
-      if(!/^-?\d+(\.\d+)?$/.test(factor)||!unit){w.warnings.push(a.code+' · Check BOQ '+t);continue}
-      a.recipe.push({code:t,factor,printedTotal:num(parts[7])})
+      if(/^01/.test(t)&&/^days?$/i.test(unit)){
+        a.labourLines??=[]
+        a.labourLines.push({code:t,factor,price:num(parts[5]),amount:num(parts[8])})
+        continue
+      }
+      if(!/^-?\d+(\.\d+)?$/.test(factor)||!unit){a.partialList=true;w.warnings.push(a.code+' · Check BOQ '+t);continue}
+      a.recipe.push({code:t,factor,printedTotal:num(parts[7]),price:num(parts[5]),cost:num(parts[8])})
       if(!w.materials.some(m=>key(m.code)===key(t)))w.materials.push({...material(),code:t,name:parts[1],unit,ref:num(parts[5]),prev:''})
     }
   }
   check(w.items.length,'No SECURE detailed estimate table found. For a scan, use the Windows reader or enter activities manually.')
   for(const item of w.items){
+    const half=(item.name.length-1)/2
+    if(Number.isInteger(half)&&half>12&&item.name.slice(0,half)===item.name.slice(half+1))item.name=item.name.slice(0,half)
+    readRates(item,w)
     // The printed per-unit factor may be rounded more than the BOQ total.
     for(const part of item.recipe){
       if(!item.total||!number(item.total).gt(0)||!/^-?\d+(\.\d+)?$/.test(part.printedTotal))continue
@@ -89,6 +137,19 @@ export function estimate(pages){
       if(total.minus(coefficient(part.factor).times(item.total)).abs().gt(tolerance)){
         part.factor=total.div(item.total).toDecimalPlaces(16).toFixed()
       }
+    }
+    // SECURE includes charges in the material share. Use each signed BOQ line,
+    // including replacements, and its printed amount when the price was rounded.
+    if(!blank(item.mat)&&!item.partialList&&digits(item.total)&&D(item.total).gt(0)&&item.recipe.every(r=>digits(r.price))){
+      const base=sum(item.recipe.map(r=>{
+        const rate=coefficient(r.factor).times(r.price)
+        if(!/^-?\d+(\.\d+)?$/.test(r.cost))return rate
+        const printed=coefficient(r.cost)
+        return rate.times(item.total).minus(printed).abs().lte('0.0050001')?rate:printed.div(item.total)
+      }))
+      const extra=D(item.mat).minus(base)
+      if(extra.gte(0)&&base.gte(0))item.extra=extra.toDecimalPlaces(12).toFixed()
+      else w.warnings.push(item.code+' · Review BOQ charges against the estimate.')
     }
     if(!item.total||!item.rate||!item.estimate.length)w.warnings.push(item.code+' · Check missing estimate details.')
     else if(item.estimate.every(r=>r.verified)&&sum(item.estimate.map(r=>r.printed)).minus(item.total).abs().gt('0.005'))w.warnings.push(item.code+' · Sum differs from the printed sanction. Review the estimate.')
@@ -134,14 +195,34 @@ export function mergeEstimate(w,ref){
   }
   check(pending.length,'No matching activities. Check work and activity codes.')
   for(const [a,item] of pending){
-    a.code||=item.code
+    if(!a.code||key(a.code)===key(item.code))a.code=item.code
     a.unit||=item.unit
+    for(const h of w.history.filter(h=>h.imported))for(const r of h.rows)if(r.id===a.id){
+      r.unit||=a.unit
+      r.code||=a.code
+    }
     a.estimate=item.estimate
+    a.estimateRates={rate:item.rate,un:item.un,mat:item.mat,semi:item.semi,skill:item.skill,extra:item.extra}
+    if(!a.confirmedRates&&(!a.rate||a.source==='Estimate'||(a.source==='E-File'&&!a.portalRates&&item.rate&&D(a.rate).minus(item.rate).abs().lte('0.0051'))))a.rate=item.rate||a.rate
+    if(!a.confirmedRates){
+      for(const field of ['un','semi','skill'])if(blank(a[field])||a.source==='Estimate'||a.ratesFromPDF)a[field]=item[field]??''
+      const consistent=['rate','un','semi','skill'].every(k=>!blank(a[k])&&!blank(item[k])&&D(a[k]).eq(item[k]))
+      a.mat=consistent?item.mat:''
+      a.extra=consistent?item.extra:''
+      if(!consistent)w.warnings.push(a.code+' · Rate split differs from the PDF or is incomplete. Check extra charges.')
+      if(!a.portalRates)a.ratesFromPDF=true
+    }
+    if(item.noMaterials&&!a.recipe.length)a.noMaterials=true
     if(item.recipe.length){a.recipe=item.recipe;a.noMaterials=false}
     else if(a.recipe.length)w.warnings.push(a.code+' · No new BOQ found. The saved material recipe was retained.')
   }
-  for(const m of ref.materials)if(!w.materials.some(x=>key(x.code)===key(m.code)))w.materials.push(m)
-  w.warnings.push(...ref.warnings)
+  for(const m of ref.materials){
+    const known=w.materials.find(x=>key(x.code)===key(m.code))
+    if(!known)w.materials.push(m)
+    else{known.unit||=m.unit;known.ref=m.ref}
+  }
+  if(w.items.every(a=>a.code&&a.unit))w.warnings=w.warnings.filter(t=>!t.startsWith('Some E-File codes or units'))
+  w.warnings=[...new Set([...w.warnings,...ref.warnings])]
   return pending.length
 }
 function capturePayments(w,info){
@@ -185,7 +266,7 @@ export function capture(data){
   for(const r of data.rows||[]){
     const ref=match(page.activities||[],r.code,r.name)
     const v=ref?.values||{}
-    w.items.push({...activity(),code:clean(ref?.code||r.code),name:clean(r.name||ref?.description),unit:clean(ref?.unit||r.unit),total:num(r.sanction_quantity??r.quantity),prev:num(r.previous_quantity),rate:num(v.txt_unitcost??r.unit_price),un:num(v.txt_unskilledSoR),semi:num(v.txt_semiskilledSoR),skill:num(v.txt_skilledSoR),source:'E-File'})
+    w.items.push({...activity(),code:clean(ref?.code||r.code),name:clean(r.name||ref?.description),unit:clean(ref?.unit||r.unit),total:num(r.sanction_quantity??r.quantity),sanctionAmount:num(r.total),portalRates:!!ref,prev:num(r.previous_quantity),rate:num(v.txt_unitcost??r.unit_price),un:num(v.txt_unskilledSoR),semi:num(v.txt_semiskilledSoR),skill:num(v.txt_skilledSoR),source:'E-File'})
   }
   for(const m of page.materials?.length?page.materials:info.e_file_materials||[]){
     const v=m.values||{},t=num(v.txt_totalQty_mat??v.txt_totalQty??m.quantity),b=num(v.txt_RemainingQty_mat??m.balance)
@@ -204,7 +285,7 @@ export function capture(data){
       check(date,'Missing measurement date in book '+b.id)
       if(!groups.has(date))groups.set(date,[])
       groups.get(date).push({id:a.id,code:a.code,name:a.name,unit:a.unit,q:number(num(entry.quantity),'Book quantity').toFixed(),
-        amount:num(entry.total)||null,labour:num(entry.labour_amount)||null,un:num(entry.unskilled_amount)||null,
+        rate:num(entry.unit_price)||null,amount:num(entry.total)||null,labour:num(entry.labour_amount)||null,un:num(entry.unskilled_amount)||null,
         semi:num(entry.semi_skilled_amount)||null,skill:num(entry.skilled_amount)||null})
     }
     const whole=groups.size===1
@@ -229,9 +310,10 @@ export function capture(data){
     check(!a.prev||D(a.prev).gte(0),'Previous quantities disagree for '+a.code)
   }
   if(data.unmatched?.length||data.failures?.length||data.unavailable_years?.length){
-    w.warnings.push('The desktop capture reported gaps. Check previous quantities and enter any additional opening quantities.')
+    w.warnings.push('The E-File capture reported gaps. Check previous quantities and enter any additional opening quantities.')
     for(const a of w.items)a.prev=''
   }
+  if(w.items.some(a=>!a.code||!a.unit))w.warnings.push('Some E-File codes or units are missing. Attach the matching estimate PDF or enter the missing values under Edit rates.')
   check(w.items.length,'No sanctioned activities found in the E-File capture.')
   return location(w)
 }
@@ -371,7 +453,7 @@ export function readHTML(text){
       if(!/^\d+(\.\d+)?$/.test(total))continue
       if(items){
         const name=get(activityHeader)
-        if(name)w.items.push({...activity(),code:get(/^(itemcode|activitycode)$/),name,total,prev:'',rate,unit,source:'Sanction'})
+        if(name)w.items.push({...activity(),code:get(/^(itemcode|activitycode)$/),name,total,prev:'',rate,unit,sanctionAmount:num(get(/^total(inrs)?$/)),source:'Sanction'})
       }else{
         const m=get(/^material$/).match(/^([a-z]*\d+)\s*-\s*(.+)$/i)
         if(!m)continue
@@ -386,6 +468,8 @@ export function readHTML(text){
   return location(w)
 }
 function validateStage(s){
+  check(s.mode==null||['match','new'].includes(s.mode),'Invalid measurement mode.')
+  checkLumps(s.lumps)
   check(validDate(s.date),'Invalid valuation date.')
   for(const k of ['present','from','to'])check(blank(s[k])||validDate(s[k]),'Invalid date in the measurement book.')
   for(const k of ['paid','semiPaid','skillPaid','materialPaid','days','wage'])if(!blank(s[k]))number(s[k],k)
@@ -421,7 +505,7 @@ export function checkWork(w){
     check(a.id&&!ids.has(a.id)&&typeof a.id==='string'&&Array.isArray(a.estimate)&&Array.isArray(a.site)&&Array.isArray(a.recipe),'Invalid or repeated activity ID.')
     ids.add(a.id)
     for(const field of ['name','code','unit'])check(typeof a[field]==='string','Invalid activity.')
-    for(const k of ['total','prev','rate','un','semi','skill'])if(!blank(a[k]))number(a[k],a.code+' '+k)
+    for(const k of ['total','prev','rate','un','mat','semi','skill','extra','sanctionAmount'])if(!blank(a[k]))number(a[k],a.code+' '+k)
     for(const r of a.recipe){
       check(codes.has(key(r.code)),'Missing material in BOQ.')
       coefficient(r.factor)
@@ -437,7 +521,9 @@ export function checkWork(w){
     number(p.amount)
   }
   const books=new Set()
-  for(const h of w.history){
+  check(Array.isArray(w.matches??[]),'Invalid matched work records.')
+  for(const [index,h] of [...w.history,...w.matches??[]].entries()){
+    check((index>=w.history.length)===(h.mode==='match'),'Matched quantities must be separate from new work.')
     validateStage(h)
     check(h.id&&!books.has(h.id)&&Array.isArray(h.rows)&&Array.isArray(h.materials)&&Array.isArray(h.warnings),'Invalid or repeated previous valuation.')
     books.add(h.id)
@@ -446,9 +532,12 @@ export function checkWork(w){
     for(const r of h.rows){
       check(ids.has(r.id),'Previous valuation activity not found.')
       const q=recorded(r.q)
-      for(const k of ['amount','labour','un','semi','skill'])if(!blank(r[k]))recorded(r[k])
+      for(const k of ['amount','labour','un','semi','skill','mat','extra','matRate','rate'])if(!blank(r[k]))recorded(r[k])
       if(r.site){
         check(Array.isArray(r.site)&&Array.isArray(r.estimate)&&Array.isArray(r.rates)&&Array.isArray(r.portal),'Invalid valuation measurements.')
+        for(const rate of r.rates)if(!blank(rate))number(rate,'Labour rate')
+        if(!blank(r.matRate))check(amount(q,r.matRate)===r.mat,'Check the saved material calculation.')
+        if(!blank(r.extra))check(!blank(r.mat)&&D(r.extra).gte(0)&&D(r.extra).lte(r.mat),'Invalid material deduction.')
         checkDimensions(r)
         check(summary(r.site).q.eq(q),'Historical quantities do not match the site rows.')
       }
@@ -459,7 +548,7 @@ export function checkWork(w){
       if(!blank(m.amount))recorded(m.amount)
     }
     if(!h.imported){
-      check(h.amount===totalOf(h.rows,'amount')&&h.labour===totalOf(h.rows,'labour')&&(h.material==null||h.material===totalOf(h.materials,'amount')),'The saved valuation totals do not match the rows.')
+      check(h.amount===gross(h.rows,h.lumps)&&h.labour===totalOf(h.rows,'labour')&&(h.material==null||h.material===totalOf(h.materials,'amount')),'The saved valuation totals do not match the rows.')
     }
   }
   return w
