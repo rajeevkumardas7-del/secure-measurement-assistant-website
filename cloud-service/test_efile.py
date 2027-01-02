@@ -1,10 +1,19 @@
 import unittest
+from unittest.mock import Mock
+from urllib.error import HTTPError
 from bs4 import BeautifulSoup
 from efile import (work_code, official, SEARCH, DISTRICTS, PublicFile,
                    reconcile, ReportError)
 
 
 class Reports(unittest.TestCase):
+    def test_official_server_error_does_not_expose_request(self):
+        reader = PublicFile()
+        reader.opener.open = Mock(side_effect=HTTPError(SEARCH, 403, 'denied', {}, None))
+        with self.assertRaisesRegex(ReportError, 'HTTP 403') as result:
+            reader.load(SEARCH)
+        self.assertNotIn('Digest', str(result.exception))
+
     def test_accepts_codes_only_and_constrains_destinations(self):
         self.assertEqual(work_code(' 3300000000/if/123 '),'3300000000/IF/123')
         self.assertEqual(official(SEARCH),SEARCH)

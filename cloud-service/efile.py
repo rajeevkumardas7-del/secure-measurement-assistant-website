@@ -4,6 +4,9 @@ import json
 import re
 import threading
 import time
+import socket
+import ssl
+from urllib.error import HTTPError, URLError
 from decimal import Decimal
 from pathlib import Path
 from urllib.parse import urljoin, urlencode, urlsplit
@@ -88,9 +91,25 @@ class PublicFile:
             raise ReportError('The public report took too long. Import a Windows draft or try again.')
         req = Request(official(url), urlencode(fields).encode() if fields is not None else None,
                       {'User-Agent': 'Mozilla/5.0 (compatible; SECURE Valuation; public work report)'})
-        with self.opener.open(req, timeout=min(left, 18)) as res:
-            self.url = official(res.geturl())
-            data = res.read(4_000_001)
+        try:
+            with self.opener.open(req, timeout=min(left, 18)) as res:
+                self.url = official(res.geturl())
+                data = res.read(4_000_001)
+        except HTTPError as exc:
+            raise ReportError(f'E-File returned HTTP {exc.code}. Open the official report or import a saved work.') from exc
+        except OSError as exc:
+            cause = exc.reason if isinstance(exc, URLError) else exc
+            if isinstance(cause, ssl.SSLError):
+                reason = 'The secure connection to E-File could not be verified.'
+            elif isinstance(cause, socket.gaierror):
+                reason = 'The E-File address could not be resolved.'
+            elif isinstance(cause, TimeoutError):
+                reason = 'E-File timed out.'
+            elif isinstance(cause, ConnectionError):
+                reason = 'The E-File server closed or refused the connection.'
+            else:
+                reason = 'The public E-File network is unreachable.'
+            raise ReportError(reason+' Retry or import a saved work.') from exc
         if len(data) > 4_000_000:
             raise ReportError('This public report is too large. Import the saved Windows draft.')
         self.page = BeautifulSoup(data, 'html.parser')
