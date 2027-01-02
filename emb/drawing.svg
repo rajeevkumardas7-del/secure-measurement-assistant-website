@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 338" fill="none">
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M0 32V0H32" stroke="#6286ce" stroke-width=".8" opacity=".4"/></pattern>
+    <pattern id="rib" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><path d="M0 0V6" stroke="#9ec6ff" opacity=".4"/></pattern>
+    <pattern id="mesh" width="22" height="12" patternUnits="userSpaceOnUse"><path d="M0 0 22 12M0 12 22 0" stroke="#7ef6e4" stroke-width=".7" opacity=".8"/></pattern>
+    <radialGradient id="a"><stop stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+    <mask id="fade"><ellipse cx="260" cy="170" rx="270" ry="200" fill="url(#a)"/></mask>
+    <linearGradient id="b" x2=".7" y2="1"><stop stop-color="#396ac2"/><stop offset="1" stop-color="#173b78"/></linearGradient>
+    <g id="bar" stroke="#77f4d7" stroke-width="1.7"><path d="M0 0v110l-24 13"/><ellipse rx="2.4" ry="1.5" fill="#77f4d7"/></g>
+    <g id="tic" stroke="#9caeee"><path d="M0 -5V5"/></g>
+    <g id="target" stroke="#859fdc" stroke-width="1"><circle r="4"/><path d="M-9 0H9M0 -9V9"/></g>
+  </defs>
+  <path fill="url(#grid)" mask="url(#fade)" d="M0 0h520v338H0z"/>
+  <g stroke="#7596d8" stroke-dasharray="6 5" opacity=".6">
+    <path d="M66 238 418 46M72 46l352 192M263 328V12M51 177h414"/>
+    <path d="M82 198v-49m342 49v-49M258 275v-49"/>
+  </g>
+  <g stroke-linejoin="round" stroke="#b3caff" stroke-width="1.4">
+    <path fill="url(#b)" d="m82 160 149-81 193 105-148 81Z"/>
+    <path fill="url(#mesh)" d="m96 160 135-74 179 98-134 73Z"/>
+    <path fill="#183e81" d="m82 160 194 105v23L82 183z"/>
+    <path fill="url(#rib)" d="m82 160 194 105v23L82 183z"/>
+    <path fill="#102958" d="m276 265 148-81v23l-148 81z"/>
+    <path fill="#295798" d="m154 161 80-44 117 64-80 44z"/>
+    <path fill="#3664ac" d="m154 161 80-44 14-36-38 20z"/>
+    <path fill="url(#b)" d="m154 161 56-60 80 44-19 80z"/>
+    <path fill="#143467" d="m271 225 19-80 38-20 23 56z"/>
+    <path fill="#416db3" d="m210 101 38-20 80 44-38 20z"/>
+    <path fill="#244e93" d="m229 102 61 33V83l-61-33z"/>
+    <path fill="url(#rib)" d="m229 102 61 33V83l-61-33z"/>
+    <path fill="#112d63" d="m290 135 19-11V72l-19 11z"/>
+    <path fill="#497ac5" d="m229 50 19-11 61 33-19 11z"/>
+  </g>
+  <g opacity=".95">
+    <use href="#bar" x="238" y="21"/><use href="#bar" x="254" y="30"/><use href="#bar" x="270" y="39"/><use href="#bar" x="286" y="48"/>
+    <use href="#bar" x="250" y="15"/><use href="#bar" x="266" y="24"/><use href="#bar" x="282" y="33"/><use href="#bar" x="298" y="42"/>
+    <path stroke="#82f4e9" stroke-width="1.5" d="m234 37 15-8 53 29-15 8zM234 47l15-8 53 29-15 8z"/>
+  </g>
+  <g stroke="#afc2ef" stroke-width="1">
+    <path d="M82 189l-43 23m237 82-43 23M53 199l193 105M276 295l36 20m112-102 36 20m-155 74 147-80m-20-43h38m-38 23h38m-9-31v39"/>
+    <path stroke-width="2.7" d="m52 195 3 10m188 94 3 10m54 1 9-6m137-74 9-6m2-36 8-8m-8 31 8-8"/>
+    <path d="M269 172h101l39-39h50M155 193H90l-32-32H26" stroke="#74f5df"/>
+  </g>
+  <g fill="#78f6e2"><circle cx="269" cy="172" r="3.2"/><circle cx="155" cy="193" r="3.2"/></g>
+  <g font-family="Consolas,monospace" font-size="14" fill="#e0ecff" letter-spacing="1.5">
+    <text transform="translate(109 246) rotate(28.5)">L  2.400</text><text transform="translate(352 299) rotate(-28.5)">B  1.800</text>
+    <text x="471" y="201">D</text><text x="411" y="124" fill="#8df6e1">R.C.C.</text><text x="26" y="152" fill="#8df6e1">P.C.C.</text>
+  </g>
+  <use href="#target" x="108" y="77"/><use href="#target" x="397" y="75"/>
+</svg>

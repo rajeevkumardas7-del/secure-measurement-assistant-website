@@ -58,3 +58,9 @@ body .section h2{letter-spacing:-.03em;text-wrap:balance}
 .console :is(h2,#support-panel){scroll-margin-top:90px}
 .console table td{font-variant-numeric:tabular-nums}
 @media(max-width:940px){.night h1{font-size:clamp(36px,7vw,58px)}}
+
+.launch{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.night .launch a.button,.night .emb-link{padding:13px 16px;gap:12px;font-size:16px;line-height:1.45;white-space:nowrap}
+.night .emb-link{display:inline-flex;border:1px solid #95c0eb;color:#f2f9ff;background:#142952;border-radius:7px;font-weight:650;text-decoration:none}
+.night .emb-link:hover{background:#22447e;border-color:#ccefff}
+@media(max-width:520px){.night .launch a{justify-content:space-between;width:100%}}
