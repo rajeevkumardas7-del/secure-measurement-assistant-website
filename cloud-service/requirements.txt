@@ -4,3 +4,4 @@ pypdfium2==5.15.2
 pypdf==7.0.1
 rapidocr_onnxruntime==1.4.4
 qrcode==8.2
+beautifulsoup4==4.14.3

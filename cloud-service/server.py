@@ -12,6 +12,7 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 from urllib.parse import urlparse
 from domain import Jobs, calculate
+from efile import public_work, ReportError
 from pdf_reader import read_upload, MAX_BYTES, PdfReadError
 
 ORIGIN = os.environ.get('WEB_ORIGIN','https://securemeasurementassistant.info')
@@ -60,13 +61,31 @@ class Handler(BaseHTTPRequestHandler):
                 trained_reader_ready = False
             scanned_reader_ready, _ = ocr_reader_status()
             return self.send(200,{'status':'ok','version':'web-framework-1',
-            'capabilities':{'valuation':True,'portalAutomation':False,'pdfReading':True,'trainedPdfReader':trained_reader_ready,'scannedPdfReading':scanned_reader_ready},
+            'capabilities':{'valuation':True,'publicEFile':True,'portalAutomation':False,'pdfReading':True,'trainedPdfReader':trained_reader_ready,'scannedPdfReading':scanned_reader_ready},
                 'licenseConfigured':LICENSE_URL.startswith('https://')})
         self.handle_api()
     def do_POST(self): self.handle_api()
     def handle_api(self):
         if self.headers.get('Origin') not in (None, ORIGIN): return self.send(403,{'error':'Origin denied.'})
         try:
+            # Only the public, read-only Chhattisgarh report accepts a work code without an account.
+            if self.path == '/v1/efile' and self.command == 'POST':
+                if self.headers.get('Origin') != ORIGIN or self.headers.get_content_type() != 'application/json':
+                    return self.send(403,{'error':'Open Valuation from the SECURE website.'})
+                size=int(self.headers.get('Content-Length','0'))
+                if not 0 < size <= 256:
+                    return self.send(400,{'error':'Enter a single work code.'})
+                payload=json.loads(self.rfile.read(size))
+                if not isinstance(payload,dict) or set(payload) != {'code'}:
+                    return self.send(400,{'error':'Enter only the public work code.'})
+                try:
+                    return self.send(200,public_work(payload['code']))
+                except ReportError as exc:
+                    return self.send(422,{'error':str(exc)})
+                except ValueError:
+                    return self.send(400,{'error':'Check the full work code and the public E-File.'})
+                except (OSError, KeyError):
+                    return self.send(503,{'error':'The public E-File service did not respond as expected. Retry or open a saved report.'})
             token = self.headers.get('Authorization','')
             if not token.startswith('Bearer '): raise PermissionError('Sign in required.')
             state = access(token[7:]); owner = state['userId']

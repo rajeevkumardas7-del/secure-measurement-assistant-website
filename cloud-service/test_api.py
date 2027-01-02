@@ -37,6 +37,17 @@ class ApiTests(unittest.TestCase):
         self.assertIsInstance(body['capabilities']['trainedPdfReader'], bool)
         self.assertIsInstance(body['capabilities']['scannedPdfReading'], bool)
 
+    @patch('server.public_work')
+    def test_read_only_efile_has_its_own_restricted_input(self, lookup):
+        headers = {'Origin': server.ORIGIN,'Content-Type':'application/json'}
+        lookup.return_value = {'rows': []}
+        code = {'code':'3300000000/AV/123'}
+        self.assertEqual(self.request('POST','/v1/efile',code)[0],403)
+        self.assertEqual(self.request('POST','/v1/efile',dict(code,url='https://other.invalid'),headers)[0],400)
+        status, data = self.request('POST','/v1/efile',code,headers)
+        self.assertEqual((status, data),(200,{'rows':[]}))
+        lookup.assert_called_once_with(code['code'])
+
     def test_missing_identity_rejected(self):
         self.assertEqual(self.request('POST', '/v1/valuation', {'rows': []})[0], 403)
 
